@@ -18,6 +18,6 @@
         name: myapp
         image: myapp:latest
         published_ports:
-          - "8080:3000"
+          - "3000:3000"
         state: started
 

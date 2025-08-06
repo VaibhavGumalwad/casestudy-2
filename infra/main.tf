@@ -21,7 +21,7 @@ resource "docker_container" "node_app" {
   image = docker_image.node_app.name
   ports {
     internal = 3000
-    external = 8080
+    external = 3000
   }
 }
 

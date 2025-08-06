@@ -1,0 +1,23 @@
+- hosts: localhost
+  become: yes
+  tasks:
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Run application container
+      docker_container:
+        name: myapp
+        image: myapp:latest
+        published_ports:
+          - "8080:3000"
+        state: started
+

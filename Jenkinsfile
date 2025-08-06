@@ -1,41 +1,45 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = "myapp:latest"
+    }
+
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/VaibhavGumalwad/casestudy-2.git', branch: 'main'
+                git branch: 'main', url: 'https://github.com/VaibhavGumalwad/casestudy-2.git'
             }
         }
 
         stage('Build Docker Image (script)') {
             steps {
-                sh 'bash scripts/build_and_push.sh'
+                dir("${WORKSPACE}") {
+                    sh 'bash scripts/build_and_push.sh'
+                }
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                sh '''
-                cd infra
-                terraform init
-                terraform apply -auto-approve
-                '''
+                dir("${WORKSPACE}/terraform") {
+                    sh 'terraform init'
+                    sh 'terraform apply -auto-approve'
+                }
             }
         }
 
         stage('Ansible Deploy') {
             steps {
-                sh '''
-                cd ansible
-                ansible-playbook -i hosts.ini deploy.yml
-                '''
+                dir("${WORKSPACE}/ansible") {
+                    sh 'ansible-playbook -i inventory playbook.yml'
+                }
             }
         }
 
         stage('Verify App') {
             steps {
-                sh 'curl -I http://localhost:3000 || true'
+                sh 'curl -f http://localhost:3000 || exit 1'
             }
         }
     }
